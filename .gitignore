@@ -1,0 +1,52 @@
+# LaTeX intermediate files
+*.aux
+*.bbl
+*.blg
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex(busy)
+*.bcf
+*.run.xml
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+*.lof
+*.lot
+*.maf
+*.mtc
+*.mtc0
+*.slf
+*.slt
+*.stc
+*.thm
+*.vrb
+*.xdy
+*.tdo
+*.lol
+*.figlist
+*.makefile
+*.fls
+*.fdb_latexmk
+*.auxlock
+
+# PDF files (optional - uncomment if you don't want to track PDFs)
+# *.pdf
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

@@ -1,0 +1,114 @@
+\documentclass[aspectratio=43]{beamer}
+\usetheme{Simple}
+
+% Chinese support
+\usepackage[UTF8]{ctex}
+
+% Required packages
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{datetime}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{subfigure}
+\usepackage{xurl}
+\usepackage[absolute,overlay]{textpos}
+\setbeamertemplate{caption}[numbered]
+
+% Graphics path
+\graphicspath{{Figures/}}
+
+% Custom commands
+\def\Put(#1,#2)#3{\leavevmode\makebox(0,0){\put(#1,#2){#3}}}
+\def\mydate{\the\year-\twodigits\month-\twodigits\day}
+\def\twodigits#1{\ifnum#1<10 0\fi\the#1}
+
+% Wider command for better text layout
+\newcommand\Wider[2][3em]{%
+  \makebox[\linewidth][c]{%
+    \begin{minipage}{\dimexpr\textwidth+#1\relax}%
+      \raggedright%
+      \centering#2%
+    \end{minipage}%
+  }%
+}
+
+% Document information
+\def\meetingname{Research Presentation}
+\title{RcLLM improved and Fairness related Papers} % chktex 13
+% \subtitle{KV Cache Reuse for Recommendation Systems}
+\author[Z Zhao]{Zhan Zhao}
+\institute[HKBU]{Hong Kong Baptist University}
+\date[\mydate]{\meetingname\\\today}
+
+% Suppress overfull hbox warnings
+\hfuzz=100pt
+\hbadness=10000
+% Suppress overfull vbox warnings (too high)
+\vfuzz=100pt
+\vbadness=10000
+\emergencystretch=\maxdimen%
+
+\begin{document}
+
+% Title page
+\begin{frame}[plain]
+  \titlepage%
+\end{frame}
+
+% Table of contents
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents
+\end{frame}
+
+%------------------------------------------------------------
+\section{Fairness related papers}
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related papers}
+  Fairness in Serving Large Language Models~\cite{DBLP:conf/osdi/0007CLZ0ZGS24}
+\end{frame}
+
+%------------------------------------------------------------
+% Questions slide
+%------------------------------------------------------------
+
+\begin{frame}
+  \centering
+  \textbf{Summary}
+ 
+  \vspace{0.5cm}
+  \begin{itemize}
+    \item TODO
+    \begin{itemize}
+      \item Algorithm Visualization
+      \item Expand Datasets
+      \item Cache hit rate figure
+    \end{itemize}
+  \item Next
+  \begin{itemize}
+    \item Friday: Paper Draft
+    \item Next Week: Scheduling
+  \end{itemize}
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------------------
+% Bibliography
+%------------------------------------------------------------
+
+\begin{frame}[allowframebreaks]{References}
+  \begingroup
+  \sloppy
+  \footnotesize  % Reduce font size for more compact display
+  \setlength{\itemsep}{-2pt}  % Reduce space between items
+  \setlength{\parskip}{0pt}   % Remove paragraph spacing
+  \bibliographystyle{Simple}
+  \bibliography{ref}
+  \endgroup
+\end{frame}
+
+\end{document}
