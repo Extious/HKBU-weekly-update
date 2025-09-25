@@ -7,3 +7,62 @@
   url={https://www.usenix.org/conference/osdi24/presentation/sheng},
   booktitle={OSDI}
 }
+
+@misc{khan2024ensuringfairllmserving,
+      title={Ensuring Fair LLM Serving Amid Diverse Applications}, 
+      author={Redwan Ibne Seraj Khan and Kunal Jain and Haiying Shen and Ankur Mallick and Anjaly Parayil and Anoop Kulkarni and Steve Kofsky and Pankhuri Choudhary and Renèe St. Amant and Rujia Wang and Yue Cheng and Ali R. Butt and Victor Rühle and Chetan Bansal and Saravan Rajmohan},
+      year={2024},
+      eprint={2411.15997},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2411.15997}, 
+}
+
+@misc{shen2024fastswitchoptimizingcontextswitching,
+      title={FastSwitch: Optimizing Context Switching Efficiency in Fairness-aware Large Language Model Serving}, 
+      author={Ao Shen and Zhiyao Li and Mingyu Gao},
+      year={2024},
+      eprint={2411.18424},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2411.18424}, 
+}
+
+@inproceedings{10.5555/1972457.1972490,
+author = {Ghodsi, Ali and Zaharia, Matei and Hindman, Benjamin and Konwinski, Andy and Shenker, Scott and Stoica, Ion},
+title = {Dominant resource fairness: fair allocation of multiple resource types},
+year = {2011},
+publisher = {USENIX Association},
+address = {USA},
+abstract = {We consider the problem of fair resource allocation in a system containing different resource types, where each user may have different demands for each resource. To address this problem, we propose Dominant Resource Fairness (DRF), a generalization of max-min fairness to multiple resource types. We show that DRF, unlike other possible policies, satisfies several highly desirable properties. First, DRF incentivizes users to share resources, by ensuring that no user is better off if resources are equally partitioned among them. Second, DRF is strategy-proof, as a user cannot increase her allocation by lying about her requirements. Third, DRF is envy-free, as no user would want to trade her allocation with that of another user. Finally, DRF allocations are Pareto efficient, as it is not possible to improve the allocation of a user without decreasing the allocation of another user. We have implemented DRF in the Mesos cluster resource manager, and show that it leads to better throughput and fairness than the slot-based fair sharing schemes in current cluster schedulers.},
+booktitle = {NSDI},
+pages = {323–336},
+numpages = {14},
+location = {Boston, MA},
+series = {NSDI'11}
+}
+
+@ARTICLE{1096782,
+  author={Nagle, J.},
+  journal={IEEE Transactions on Communications}, 
+  title={On Packet Switches with Infinite Storage}, 
+  year={1987},
+  volume={35},
+  number={4},
+  pages={435-438},
+  keywords={Packet switching;Switches;Protocols;Traffic control;Memory;Availability;Circuits;Control systems;Routing;Communication switching},
+  doi={10.1109/TCOM.1987.1096782}}
+
+@inproceedings{10.5555/2208461.2208474,
+author = {Park, Stan and Shen, Kai},
+title = {FIOS: a fair, efficient flash I/O scheduler},
+year = {2012},
+publisher = {USENIX Association},
+address = {USA},
+abstract = {Flash-based solid-state drives (SSDs) have the potential to eliminate the I/O bottlenecks in data-intensive applications. However, the large performance discrepancy between Flash reads and writes introduces challenges for fair resource usage. Further, existing fair queueing and quanta-based I/O schedulers poorly manage the I/O anticipation for Flash I/O fairness and efficiency. Some also suppress the I/O parallelism which causes substantial performance degradation on Flash. This paper develops FIOS, a new Flash I/O scheduler that attains fairness and high efficiency at the same time. FIOS employs a fair I/O timeslice management with mechanisms for read preference, parallelism, and fairness-oriented I/O anticipation. Evaluation demonstrates that FIOS achieves substantially better fairness and efficiency compared to the Linux CFQ scheduler, the SFQ(D) fair queueing scheduler, and the Argon quanta-based scheduler on several Flash-based storage devices (including a CompactFlash card in a low-power wimpy node). In particular, FIOS reduces the worst-case slowdown by a factor of 2.3 or more when the read-only SPECweb workload runs together with the write-intensive TPC-C.},
+booktitle = {FAST},
+pages = {13},
+numpages = {1},
+location = {San Jose, CA},
+series = {FAST'12}
+}

@@ -5,16 +5,17 @@
 \usepackage[UTF8]{ctex}
 
 % Required packages
-\usepackage{graphicx}
-\usepackage{amsmath}
-\usepackage{amsfonts}
-\usepackage{amssymb}
-\usepackage{datetime}
-\usepackage{hyperref}
-\usepackage{xcolor}
-\usepackage{subfigure}
-\usepackage{xurl}
+\usepackage[]{graphicx}
+\usepackage[]{amsmath}
+\usepackage[]{amsfonts}
+\usepackage[]{amssymb}
+\usepackage[]{datetime}
+\usepackage[]{hyperref}
+\usepackage[]{xcolor}
+\usepackage[]{subfigure}
+\usepackage[]{xurl}
 \usepackage[absolute,overlay]{textpos}
+\usepackage{multirow}
 \setbeamertemplate{caption}[numbered]
 
 % Graphics path
@@ -65,11 +66,298 @@
 \end{frame}
 
 %------------------------------------------------------------
-\section{Fairness related papers}
+\section{RcLLM improved}
 %------------------------------------------------------------
 
-\begin{frame}{Fairness related papers}
-  Fairness in Serving Large Language Models~\cite{DBLP:conf/osdi/0007CLZ0ZGS24}
+\begin{frame}{RcLLM improved: Data size analysis}
+  \begin{table}[h]
+    \centering
+    \scriptsize
+    \begin{tabular}{|c|c|c|c|c|c|} % chktex 44
+      \hline % chktex 44
+      \multirow{2}{*}{Item Count} & \multicolumn{5}{c|}{Token Count per Item} \\
+      \cline{2-6}
+      & 200 & 400 & 800 & 1200 & 1500 \\
+      \hline % chktex 44
+      10K & 256GB & 512GB & 1TB & 1.5TB & 1.9TB \\
+      \hline % chktex 44
+      50K & 1.3TB & 2.6TB & 5.1TB & 7.7TB & 9.6TB \\
+      \hline % chktex 44
+      100K & 2.6TB & 5.1TB & 10.2TB & 15.4TB & 19.2TB \\
+      \hline % chktex 44
+      150K & 3.8TB & 7.7TB & 15.4TB & 23.0TB & 28.8TB \\
+      \hline % chktex 44
+      200K & 5.1TB & 10.2TB & 20.5TB & 30.7TB & 38.4TB \\
+      \hline % chktex 44
+    \end{tabular}
+    \caption{\scriptsize KV Cache Size Analysis (128KB per token)}
+  \end{table}
+  \scriptsize
+  我们需要将 KV Cache 存在 CPU memory 中，因此考虑分布式KV Cache 的存储是非常有必要的。
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{RcLLM improved: Placement and Scheduling}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[width=\textwidth]{rcllm_design.png}
+        \caption{\scriptsize Placement and Scheduling}
+      \end{figure}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \scriptsize
+      这里我们调度的时候会有一个调度决策：
+      \begin{itemize}
+        \item $\alpha$ 权重的 match rate 
+        \item $\beta$ 权重的 item request number per instance 
+      \end{itemize}
+      \scriptsize
+      我们只需要增加改变$\alpha$和$\beta$来找到最好的调度策略。
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%------------------------------------------------------------
+\section{Fairness related Papers}
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: VTC}
+  \scriptsize
+  Virtual Token Counter (VTC) 是由论文 Fairness in Serving Large Language Models~\cite{DBLP:conf/osdi/0007CLZ0ZGS24}提出，用于解决LLM推理过程中的公平性问题。
+  \vspace{0.5cm}
+
+  在网络中，公平性被定义为：
+  \begin{equation}
+    \left| W_f(t_1, t_2) - W_g(t_1, t_2) \right| \leq U(f, g),
+  \end{equation}
+  $W_f(t_1, t_2)$ 是流 $f$ 在时间 $t_1$ 到 $t_2$ 内传输的包数, $W_g(t_1, t_2)$ 是流 $g$ 在时间 $t_1$ 到 $t_2$ 内传输的包数。
+  \vspace{0.5cm}
+
+  $U(f, g)$ 是流 $f$ 和 $g$ 的属性（例如最大包长度）和系统（例如链路容量）的函数。
+\end{frame}
+
+%-----------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: VTC}
+  \scriptsize
+  该论文提出了LLM 公平性需要满足的三个性质：
+  \begin{itemize}
+    \item Backlogged clients: 任两个在特定时间段内持续累计等待的客户 $f,g$ 应在此时间段内获得相同的服务。
+    \item Non-backlogged clients: 客户 $f$ 在时间间隔 $[t_1,t_2)$ 内持续积压, 不应比在相同时间间隔内非持续积压的另一个客户 $g$ 获得更少的服务。 % chktex 9
+    \item Work-conservation: 只要队列中有请求，服务器就不应空闲。
+  \end{itemize}
+  \vspace{0.5cm}
+
+  \scriptsize 这里LLM服务场景下：
+  \begin{equation}
+    W(t_1, t_2) = w_p \cdot n_p(t_1, t_2) + w_q \cdot n_q(t_1, t_2)
+  \end{equation}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: VTC}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{vtc_design.png}
+    \caption{\scriptsize VTC Design}
+  \end{figure}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: VTC}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.4\textwidth]{vtc_algorithm.png}
+  \end{figure}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: VTC}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.95\textwidth]{vtc_evaluation.png}
+    \caption{\scriptsize Evaluation Results}
+  \end{figure}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: FairServe}
+  \scriptsize
+  FairServe 是由论文 Ensuring Fair LLM Serving Amid Diverse Applications~\cite{khan2024ensuringfairllmserving}提出，用于解决LLM推理过程中的公平性问题。
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.95\textwidth]{fairserve_design.png}
+    \caption{\scriptsize FairServe Design}
+  \end{figure}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: FairServe}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.28\textwidth]{fairserve_algorithm.png}
+  \end{figure}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: FairServe}
+  \scriptsize
+  服务量计数方式相较VTC，考虑了不同类型的服务请求（Application and Token），如下：
+  \begin{equation}
+    \label{eq:fairserve_count}
+    S_i^a = E_i * \left( \sum_{j=1}^{m_i} \frac{\alpha L_I^{aij} + \beta L_S^{aij} + \gamma L_O^{aij}}{w_{aj}} \right)
+  \end{equation}
+  \begin{equation}
+    \label{eq:fairserve_weight}
+    w_{aj} = \alpha \overline{N_I^{aj}} + \beta \overline{N_S^{aj}} + \gamma \overline{N_O^{aj}}
+  \end{equation}
+  \scriptsize
+  用户在交互结束时获得的总服务量通过公式\ref{eq:fairserve_count}计算：
+  \begin{enumerate}
+    \item 输入、系统提示和每个用户 $i$ 对应的应用 $a$ 的输出长度分别用 $L_I^{aij}$ 、 $L_S^{aij}$ 和 $L_O^{aij}$ 表示。
+    \item $\alpha, \beta, \gamma$ 是权重因子，可以根据系统策略或使用趋势进行调整，以优先考虑某些应用。论文取 (1,2,1)。
+    \item 应用 $a$ 需要调用 $m_i$ 次 LLM 来完成交互
+    \item $E_i$ 是一个用户优先级因子，可以根据系统策略或使用趋势进行调整，以优先考虑某些用户。
+    \item $w_{aj}$ 是应用 $a$ 的权重，可以根据系统策略或使用趋势进行调整，以优先考虑某些应用。通过公式\ref{eq:fairserve_weight}计算。
+    \item $\overline{N_I^{aj}}, \overline{N_S^{aj}}, \overline{N_O^{aj}}$ 分别代表在交互的 $j$ 阶段, 应用 $a$ 对输入、系统和输出标记数量的预期值。
+  \end{enumerate}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: FairServe}
+  \scriptsize
+  Case study: Comparison of service provided to specific applications by each strategy:
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{fairserve_evaluation.png}
+  \end{figure}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: FastSwitch}
+  \scriptsize
+  FastSwitch 是由论文 FastSwitch: Optimizing Context Switching Efficiency in Fairness-aware Large Language Model Serving~\cite{shen2024fastswitchoptimizingcontextswitching}提出，优化LLM推理过程中的抢占问题。
+  \vspace{0.5cm}
+
+  当前抢占需要面临下述挑战：
+  \begin{enumerate}
+    \item  Low Bandwidth Utilization: 由于KV 缓存的碎片化导致PCIe 的 I/O利用率低。
+    \item  GPU Idleness During Preemption: 抢占是 KV 缓存的传输会导致GPU 处于空闲状态。
+    \item Contaminated CPU KV Cache Copies in Multi-turn Conversations：CPU 的内存是有限的，没有足够的空间存储所有对话的KV 缓存。
+  \end{enumerate}
+  \vspace{0.5cm}
+
+  FastSwitch 做出以下贡献：
+  \begin{enumerate}
+    \item 将 KV 缓存块进行分组，尽可能连续分配。
+    \item 将抢占时的Swap操作在 CPU 中实现，避开Python GIL 锁。
+    \item 提出了FastSwitch 算法，用于优化LLM推理过程中的抢占问题。
+  \end{enumerate}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: FastSwitch}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{fastswitch_design.png}
+    \caption{\scriptsize FastSwitch System Overview}
+  \end{figure}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: FastSwitch}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{fastswitch_swap.png}
+    \caption{\scriptsize Comparison of varying degrees of asynchronous preemption}
+  \end{figure}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: DRF}
+  \scriptsize
+  DRF 是由论文 Dominant resource fairness: fair allocation of multiple resource types~\cite{10.5555/1972457.1972490}提出，用于解决资源分配的公平性问题。主要是将min-max fairness 扩展到多类型资源。
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.7\textwidth]{drf_example.png}
+    \caption{\scriptsize DRF Example}
+  \end{figure}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: FIOS}
+  \scriptsize
+  论文FIOS:\@ a fair, efficient flash I/O scheduler~\cite{10.5555/2208461.2208474}介绍了当前公平调度的一些算法：
+  \begin{itemize}
+    \item 队列类调度：
+    \begin{itemize}
+      \scriptsize
+      \item WFQ/PGPS：计算虚拟完成时间（GPS），最小的优先
+      \item SFQ：根据虚拟完成时间分配起始和结束标签
+    \end{itemize}
+    \item 配额类调度：
+    \begin{itemize}
+      \scriptsize
+      \item CFS：Completely Fair Scheduler in CPU调度，时间片轮转，任务隔离。
+      \item Argon：在一个离散的时间窗口，给每一个调度单元分配一个配额。
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: Industry}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.95\textwidth]{claude_pricing_1.png}
+    \caption{Claude Pricing}
+  \end{figure}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: Industry}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{claude_pricing_2.png}
+    \caption{Claude Pricing Details}
+  \end{figure}
+  Prompt caching offers both 5-minute (default) and 1-hour cache durations to optimize costs for different use cases.
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: Industry}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{deepseek_pricing.png}
+    \caption{DeepSeek Pricing}
+  \end{figure}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Fairness related Papers: Summary}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{summary.png}
+    \caption{Summary}
+  \end{figure}
 \end{frame}
 
 %------------------------------------------------------------
@@ -78,21 +366,13 @@
 
 \begin{frame}
   \centering
-  \textbf{Summary}
+  \textbf{Next}
  
   \vspace{0.5cm}
   \begin{itemize}
-    \item TODO
-    \begin{itemize}
-      \item Algorithm Visualization
-      \item Expand Datasets
-      \item Cache hit rate figure
-    \end{itemize}
-  \item Next
-  \begin{itemize}
-    \item Friday: Paper Draft
-    \item Next Week: Scheduling
-  \end{itemize}
+    \item 将LLM 的资源进行量化：最新版本 vllm 资源管理分析，将推理、抢占时的资源利用进行可视化。
+    \item RcLLM 修改
+    \item 专利申请
   \end{itemize}
 \end{frame}
 
@@ -111,4 +391,4 @@
   \endgroup
 \end{frame}
 
-\end{document}
+\end{document} % chktex 17
